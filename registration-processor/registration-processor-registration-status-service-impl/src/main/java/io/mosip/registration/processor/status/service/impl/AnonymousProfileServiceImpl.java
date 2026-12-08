@@ -307,11 +307,20 @@ public class AnonymousProfileServiceImpl implements AnonymousProfileService {
 			if (mapping == null) {
 				continue;
 			}
-			String value = JsonUtil.getJSONValue(mapping, MappingJsonConstants.VALUE);
-			if (value != null && fieldMap.get(value) != null) {
-				entry.getValue().accept(anonymousProfileDTO,
-						getLanguageBasedValueForSimpleType(fieldMap.get(value), language));
+			String fieldName = JsonUtil.getJSONValue(mapping, MappingJsonConstants.VALUE);
+			String rawValue = fieldName == null ? null : fieldMap.get(fieldName);
+			if (rawValue == null) {
+				continue;
 			}
+			String type = fieldTypeMap.get(fieldName);
+			if (type == null) {
+				regProcLogger.debug(LoggerFileConstant.SESSIONID.toString(),
+						LoggerFileConstant.REGISTRATIONID.toString(), "",
+						"Skipping anonymous profile field with no schema type: " + fieldName);
+				continue;
+			}
+			entry.getValue().accept(anonymousProfileDTO,
+					getValueBasedOnType(fieldName, rawValue, type, language));
 		}
 
 
