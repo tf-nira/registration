@@ -279,8 +279,10 @@ public class AnonymousProfileServiceImpl implements AnonymousProfileService {
 		String serviceValue= JsonUtil.getJSONValue(
 				JsonUtil.getJSONObject(regProcessorIdentityJson, MappingJsonConstants.USERSERVICE),
 				MappingJsonConstants.VALUE);
-		if (fieldMap.get(serviceValue) != null)
-			anonymousProfileDTO.setService(getLanguageBasedValueForSimpleType(fieldMap.get(serviceValue), language));
+		// userService is not always a simpleType, so convert by its schema type like the extra fields below
+		if (fieldMap.get(serviceValue) != null && fieldTypeMap.get(serviceValue) != null)
+			anonymousProfileDTO.setService(getValueBasedOnType(serviceValue, fieldMap.get(serviceValue),
+					fieldTypeMap.get(serviceValue), language));
 		
 		//set ServiceType
 		String serviceTypeValue= JsonUtil.getJSONValue(
