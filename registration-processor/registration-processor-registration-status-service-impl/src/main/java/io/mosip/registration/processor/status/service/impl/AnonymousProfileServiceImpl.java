@@ -6,15 +6,8 @@ import java.sql.Timestamp;
 import java.sql.Types;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
+import java.util.function.BiConsumer;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
@@ -97,11 +90,57 @@ public class AnonymousProfileServiceImpl implements AnonymousProfileService {
 	 * Mapping json keys whose field values {@link #buildJsonStringFromPacketInfo}
 	 * reads from the packet. Keep in sync with that method.
 	 */
-	private static final String[] PROFILE_FIELD_MAPPING_KEYS = { MappingJsonConstants.DOB,
+	private static final String[] PROFILE_FIELD_MAPPING_KEYS = {MappingJsonConstants.DOB,
 			MappingJsonConstants.PREFERRED_LANGUAGE, MappingJsonConstants.GENDER, MappingJsonConstants.DISTRICT,
 			MappingJsonConstants.SERVICE_TYPE, MappingJsonConstants.DISABILITY, MappingJsonConstants.GUARDIAN_TRIBE,
-			MappingJsonConstants.EMAIL, MappingJsonConstants.PHONE,
-			MappingJsonConstants.LOCATION_HIERARCHY_FOR_PROFILING };
+			MappingJsonConstants.EMAIL, MappingJsonConstants.PHONE, MappingJsonConstants.LOCATION_HIERARCHY_FOR_PROFILING, MappingJsonConstants.IDSCHEMA_VERSION,MappingJsonConstants.USERSERVICE,
+			MappingJsonConstants.APPLICANT_NATIONALITY, MappingJsonConstants.APPLICANT_LIVING_STATUS, MappingJsonConstants.DUAL_NATIONALITY_STATUS,
+			MappingJsonConstants.APPLICANT_OTHER_NATIONALITY, MappingJsonConstants.ENROLMENT_COUNTRY, MappingJsonConstants.CITIZENSHIP_OR_NATIONALITY,
+			MappingJsonConstants.PREVIOUS_NATIONALITY, MappingJsonConstants.FACILITY_TYPE, MappingJsonConstants.FACILITY_TYPE_CATEGORY,
+			MappingJsonConstants.FACILITY_TYPE_SUB_CATEGORY, MappingJsonConstants.PRIMARY_NATIONALITY, MappingJsonConstants.SECONDARY_NATIONALITY,
+			MappingJsonConstants.POLLINGSTATION_RESIDENCE, MappingJsonConstants.POLLINGSTATION_ORIGIN, MappingJsonConstants.HIGHEST_LEVEL_OF_EDUCATION,
+			MappingJsonConstants.DISABILITIES, MappingJsonConstants.RESIDENCE_STATUS, MappingJsonConstants.ENROLMENT_STATUS,
+			MappingJsonConstants.APPLICANT_FOREIGN_RESIDENCE_COUNTRY, MappingJsonConstants.APP_RES_COUNTRY_UGA, MappingJsonConstants.APPLICANT_PLACE_OF_RESIDENCE_DISTRICT,
+			MappingJsonConstants.APPLICANT_PLACE_OF_ENROLMENT_DISTRICT, MappingJsonConstants.APP_BIR_COUNTRY_UGA, MappingJsonConstants.APPLICANT_PLACE_OF_BIRTH_DISTRICT,
+			MappingJsonConstants.APP_ORI_COUNTRY_UGA, MappingJsonConstants.APPLICANT_PLACE_OF_ORIGIN_DISTRICT, MappingJsonConstants.MARITAL_STATUS};
+
+	/**
+	 * Extra anonymous-profile fields: mapping json key -> DTO setter.
+	 * Each value is read from the packet and resolved with getLanguageBasedValueForSimpleType.
+	 */
+	private static final Map<String, BiConsumer<AnonymousProfileDTO, String>> PROFILE_FIELD_SETTERS;
+	static {
+		Map<String, BiConsumer<AnonymousProfileDTO, String>> m = new LinkedHashMap<>();
+		m.put(MappingJsonConstants.IDSCHEMA_VERSION, AnonymousProfileDTO::setIdSchemaVersion);
+		m.put(MappingJsonConstants.APPLICANT_NATIONALITY, AnonymousProfileDTO::setApplicantNationality);
+		m.put(MappingJsonConstants.APPLICANT_LIVING_STATUS, AnonymousProfileDTO::setApplicantLivingStatus);
+		m.put(MappingJsonConstants.DUAL_NATIONALITY_STATUS, AnonymousProfileDTO::setDualNationalityStatus);
+		m.put(MappingJsonConstants.APPLICANT_OTHER_NATIONALITY, AnonymousProfileDTO::setApplicantOtherNationality);
+		m.put(MappingJsonConstants.ENROLMENT_COUNTRY, AnonymousProfileDTO::setEnrolmentCountry);
+		m.put(MappingJsonConstants.CITIZENSHIP_OR_NATIONALITY, AnonymousProfileDTO::setCitizenshipOrNationality);
+		m.put(MappingJsonConstants.PREVIOUS_NATIONALITY, AnonymousProfileDTO::setPreviousNationality);
+		m.put(MappingJsonConstants.FACILITY_TYPE, AnonymousProfileDTO::setFacilityType);
+		m.put(MappingJsonConstants.FACILITY_TYPE_CATEGORY, AnonymousProfileDTO::setFacilityTypeCategory);
+		m.put(MappingJsonConstants.FACILITY_TYPE_SUB_CATEGORY, AnonymousProfileDTO::setFacilityTypeSubCategory);
+		m.put(MappingJsonConstants.PRIMARY_NATIONALITY, AnonymousProfileDTO::setPrimaryNationality);
+		m.put(MappingJsonConstants.SECONDARY_NATIONALITY, AnonymousProfileDTO::setSecondaryNationality);
+		m.put(MappingJsonConstants.POLLINGSTATION_RESIDENCE, AnonymousProfileDTO::setPollingStationResidence);
+		m.put(MappingJsonConstants.POLLINGSTATION_ORIGIN, AnonymousProfileDTO::setPollingStationOrigin);
+		m.put(MappingJsonConstants.HIGHEST_LEVEL_OF_EDUCATION, AnonymousProfileDTO::setHighestLevelOfEducation);
+		m.put(MappingJsonConstants.DISABILITIES, AnonymousProfileDTO::setDisabilities);
+		m.put(MappingJsonConstants.RESIDENCE_STATUS, AnonymousProfileDTO::setResidenceStatus);
+		m.put(MappingJsonConstants.ENROLMENT_STATUS, AnonymousProfileDTO::setEnrolmentStatus);
+		m.put(MappingJsonConstants.APPLICANT_FOREIGN_RESIDENCE_COUNTRY, AnonymousProfileDTO::setApplicantForeignResidenceCountry);
+		m.put(MappingJsonConstants.APP_RES_COUNTRY_UGA, AnonymousProfileDTO::setAppResCountryUGA);
+		m.put(MappingJsonConstants.APPLICANT_PLACE_OF_RESIDENCE_DISTRICT, AnonymousProfileDTO::setApplicantPlaceOfResidenceDistrict);
+		m.put(MappingJsonConstants.APPLICANT_PLACE_OF_ENROLMENT_DISTRICT, AnonymousProfileDTO::setApplicantPlaceOfEnrolmentDistrict);
+		m.put(MappingJsonConstants.APP_BIR_COUNTRY_UGA, AnonymousProfileDTO::setAppBirCountryUGA);
+		m.put(MappingJsonConstants.APPLICANT_PLACE_OF_BIRTH_DISTRICT, AnonymousProfileDTO::setApplicantPlaceOfBirthDistrict);
+		m.put(MappingJsonConstants.APP_ORI_COUNTRY_UGA, AnonymousProfileDTO::setAppOriCountryUGA);
+		m.put(MappingJsonConstants.APPLICANT_PLACE_OF_ORIGIN_DISTRICT, AnonymousProfileDTO::setApplicantPlaceOfOriginDistrict);
+		m.put(MappingJsonConstants.MARITAL_STATUS, AnonymousProfileDTO::setMaritalStatus);
+		PROFILE_FIELD_SETTERS = Collections.unmodifiableMap(m);
+	}
 
 	private static List<String> collectRequiredFields(org.json.simple.JSONObject identity) {
 		Set<String> names = new LinkedHashSet<>();
@@ -125,7 +164,10 @@ public class AnonymousProfileServiceImpl implements AnonymousProfileService {
 	private static final String INSERT_ANONYMOUS_PROFILE_SQL = "INSERT INTO regprc.anonymous_profile "
 			+ "(id, process_stage, profile, cr_by, cr_dtimes, upd_by, upd_dtimes, is_deleted, del_dtimes) "
 			+ "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
-	
+
+	private static final String INSERT_NEW_ANONYMOUS_PROFILE_SQL = "INSERT INTO regprc.anonymous_profile_new "
+			+ "(id, process_stage, profile, cr_by, cr_dtimes, upd_by, upd_dtimes, is_deleted, del_dtimes) "
+			+ "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
 	/**
 	 * The mandatory languages that should be used when dealing with field type that
 	 * has values in multiple languages
@@ -162,7 +204,6 @@ public class AnonymousProfileServiceImpl implements AnonymousProfileService {
 			anonymousProfileEntity.setProcessStage(processStage);
 			anonymousProfileEntity.setCreatedBy("SYSTEM");
 			anonymousProfileEntity.setCreateDateTime(LocalDateTime.now(ZoneId.of("UTC")));
-			anonymousProfileEntity.setUpdateDateTime(LocalDateTime.now(ZoneId.of("UTC")));
 			anonymousProfileEntity.setIsDeleted(false);
 			
 			anonymousProfileRepository.save(anonymousProfileEntity);
@@ -186,9 +227,8 @@ public class AnonymousProfileServiceImpl implements AnonymousProfileService {
 		regProcLogger.debug("buildJsonStringFromPacketInfo method called");
 
 		AnonymousProfileDTO anonymousProfileDTO = new AnonymousProfileDTO();
-		anonymousProfileDTO.setProcessName(
-				getFieldValueFromMetaInfo(metaInfoMap, JsonConstant.METADATA, JsonConstant.REGISTRATIONTYPE));
-		anonymousProfileDTO.setService(anonymousProfileDTO.getProcessName());
+		anonymousProfileDTO.setProcessName(getFieldValueFromMetaInfo(metaInfoMap, JsonConstant.METADATA, JsonConstant.REGISTRATIONTYPE));
+		anonymousProfileDTO.setCreationDate(metaInfoMap.get(JsonConstant.CREATIONDATE));
 		anonymousProfileDTO.setProcessStage(processStage);
 		anonymousProfileDTO.setStatus(statusCode);
 		anonymousProfileDTO.setDate(DateUtils.getUTCCurrentDateTimeString());
@@ -234,6 +274,15 @@ public class AnonymousProfileServiceImpl implements AnonymousProfileService {
 				MappingJsonConstants.VALUE);
 		if (fieldMap.get(districtValue) != null)
 			anonymousProfileDTO.setDistrict(getLanguageBasedValueForSimpleType(fieldMap.get(districtValue), language));
+
+		//set Service
+		String serviceValue= JsonUtil.getJSONValue(
+				JsonUtil.getJSONObject(regProcessorIdentityJson, MappingJsonConstants.USERSERVICE),
+				MappingJsonConstants.VALUE);
+		// userService is not always a simpleType, so convert by its schema type like the extra fields below
+		if (fieldMap.get(serviceValue) != null && fieldTypeMap.get(serviceValue) != null)
+			anonymousProfileDTO.setService(getValueBasedOnType(serviceValue, fieldMap.get(serviceValue),
+					fieldTypeMap.get(serviceValue), language));
 		
 		//set ServiceType
 		String serviceTypeValue= JsonUtil.getJSONValue(
@@ -253,6 +302,29 @@ public class AnonymousProfileServiceImpl implements AnonymousProfileService {
 				JsonUtil.getJSONObject(regProcessorIdentityJson, MappingJsonConstants.GUARDIAN_TRIBE), MappingJsonConstants.VALUE);
 		if (fieldMap.get(tribeValue) != null)
 			anonymousProfileDTO.setTribe(getLanguageBasedValueForSimpleType(fieldMap.get(tribeValue), language));
+
+		// Set additional anonymous profile fields
+		for (Map.Entry<String, BiConsumer<AnonymousProfileDTO, String>> entry : PROFILE_FIELD_SETTERS.entrySet()) {
+			org.json.simple.JSONObject mapping = JsonUtil.getJSONObject(regProcessorIdentityJson, entry.getKey());
+			if (mapping == null) {
+				continue;
+			}
+			String fieldName = JsonUtil.getJSONValue(mapping, MappingJsonConstants.VALUE);
+			String rawValue = fieldName == null ? null : fieldMap.get(fieldName);
+			if (rawValue == null) {
+				continue;
+			}
+			String type = fieldTypeMap.get(fieldName);
+			if (type == null) {
+				regProcLogger.debug(LoggerFileConstant.SESSIONID.toString(),
+						LoggerFileConstant.REGISTRATIONID.toString(), "",
+						"Skipping anonymous profile field with no schema type: " + fieldName);
+				continue;
+			}
+			entry.getValue().accept(anonymousProfileDTO,
+					getValueBasedOnType(fieldName, rawValue, type, language));
+		}
+
 
 		// set email and phone
 		String emailValue = JsonUtil.getJSONValue(
@@ -489,7 +561,7 @@ public class AnonymousProfileServiceImpl implements AnonymousProfileService {
 		int effectiveBatchSize = batchSize > 0 ? batchSize : anonymousProfiles.size();
 		try {
 			entityManager.unwrap(Session.class).doWork(connection -> {
-				try (PreparedStatement statement = connection.prepareStatement(INSERT_ANONYMOUS_PROFILE_SQL)) {
+				try (PreparedStatement statement = connection.prepareStatement(INSERT_NEW_ANONYMOUS_PROFILE_SQL)) {
 					int pending = 0;
 					for (AnonymousProfileEntity profile : anonymousProfiles) {
 						statement.setString(1, profile.getId().getId());

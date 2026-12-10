@@ -17,7 +17,6 @@ public class MappingJsonConstants {
 	public static final String VALIDATE = "validate";
 	public static final String DOCUMENT = "documents";
 	public static final String BIOMETRICS = "biometrics";
-	public static final String PREFERRED_LANGUAGE = "preferredLanguage";
 	public static final String CONSENT="consent";
 	public static final String DISTRICT="applicantPlaceOfResidenceDistrict";
 	public static final String SERVICE_TYPE="userServiceType";
@@ -35,17 +34,47 @@ public class MappingJsonConstants {
 	public static final String COUNTRY_CODE = "CountryCode";
 	public static final String ADDRESS = "address";
 	public static final String NAME = "name";
-	public static final String DOB = "dob";
-	public static final String GENDER = "gender";
 	public static final String NIN = "NIN";
 	public static final String SELECTED_HANDLES = "selectedHandles";	public static final String TYPE = "type";
 	public static final String FORMAT = "format";
 	public static final String AGE = "age";
-	public static final String IDSCHEMA_VERSION = "IDSchemaVersion";
 	public static final String UIN = "uin";
 	public static final String REMARK = "remark";
 	public static final String DEATH = "Death";
 	public static final String LOCATION_HIERARCHY_FOR_PROFILING = "locationHierarchyForProfiling";
+
+	public static final String USERSERVICE = "userService";
+	public static final String PREFERRED_LANGUAGE = "preferredLanguage";
+	public static final String GENDER = "gender";
+	public static final String DOB = "dob";
+	public static final String IDSCHEMA_VERSION = "IDSchemaVersion";
+	public static final String APPLICANT_NATIONALITY = "applicantNationality";
+	public static final String APPLICANT_LIVING_STATUS = "applicantLivingStatus";
+	public static final String DUAL_NATIONALITY_STATUS = "dualNationalityStatus";
+	public static final String APPLICANT_OTHER_NATIONALITY = "applicantOtherNationality";
+	public static final String ENROLMENT_COUNTRY = "enrolmentCountry";
+	public static final String CITIZENSHIP_OR_NATIONALITY = "citizenshipOrNationality";
+	public static final String PREVIOUS_NATIONALITY = "previousNationality";
+	public static final String FACILITY_TYPE = "facilityType";
+	public static final String FACILITY_TYPE_CATEGORY = "facilityTypeCategory";
+	public static final String FACILITY_TYPE_SUB_CATEGORY = "facilityTypeSubCategory";
+	public static final String PRIMARY_NATIONALITY = "primaryNationality";
+	public static final String SECONDARY_NATIONALITY = "secondaryNationality";
+	public static final String POLLINGSTATION_RESIDENCE = "pollingStationNameResidence";
+	public static final String POLLINGSTATION_ORIGIN = "pollingStationNameOrigin";
+	public static final String HIGHEST_LEVEL_OF_EDUCATION = "highestLevelOfEducation";
+	public static final String DISABILITIES = "disabilities";
+	public static final String RESIDENCE_STATUS = "residenceStatus";
+	public static final String ENROLMENT_STATUS = "enrolmentStatus";
+	public static final String APPLICANT_FOREIGN_RESIDENCE_COUNTRY = "applicantForeignResidenceCountry";
+	public static final String APP_RES_COUNTRY_UGA = "appResCountryUGA";
+	public static final String APPLICANT_PLACE_OF_RESIDENCE_DISTRICT = "applicantPlaceOfResidenceDistrict";
+	public static final String APPLICANT_PLACE_OF_ENROLMENT_DISTRICT = "applicantPlaceOfEnrolmentDistrict";
+	public static final String APP_BIR_COUNTRY_UGA = "appBirCountryUGA";
+	public static final String APPLICANT_PLACE_OF_BIRTH_DISTRICT = "applicantPlaceOfBirthDistrict";
+	public static final String APP_ORI_COUNTRY_UGA = "appOriCountryUGA";
+	public static final String APPLICANT_PLACE_OF_ORIGIN_DISTRICT = "applicantPlaceOfOriginDistrict";
+	public static final String MARITAL_STATUS = "maritalStatus";
 	
 	
 /* Citizenship Verification */
