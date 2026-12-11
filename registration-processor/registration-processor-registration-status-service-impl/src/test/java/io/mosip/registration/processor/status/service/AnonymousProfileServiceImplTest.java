@@ -123,7 +123,7 @@ public class AnonymousProfileServiceImplTest {
 
 		metaInfoMap.put("documents", "[{\"documentType\" : \"CIN\"},{\"documentType\" : \"RNC\"}]");
 		metaInfoMap.put("metaData",
-				"[{\"label\" : \"registrationType\",\"value\" : \"NEW\"},{\"label\" : \"centerId\",\"value\" : \"1003\"}]");
+				"[{\"label\" : \"registrationType\",\"value\" : \"NEW\"},{\"label\" : \"centerId\",\"value\" : \"1003\"},{\"label\" : \"creationDate\",\"value\" : \"2026-12-04T06:47:58.407Z\"}]");
 		metaInfoMap.put("operationsData",
 				"[{\"label\" : \"officerId\",\"value\" : \"110024\"},{\"label\" : \"officerBiometricFileName\",\"value\" : \"null\"}]");
 		metaInfoMap.put("creationDate", "2021-09-01T03:48:49.193Z");
@@ -217,7 +217,7 @@ public class AnonymousProfileServiceImplTest {
 	@Test
 	public void buildJsonStringFromPacketInfoTest() throws JSONException, IOException, BaseCheckedException {
 
-		String json = "{\"processName\":\"NEW\",\"processStage\":\"packetValidatorStage\",\"date\":\"2021-09-12T06:50:19.517872400Z\",\"startDateTime\":\"2021-09-12T06:50:19.517872400Z\",\"endDateTime\":\"2021-09-12T06:50:19.517872400Z\",\"yearOfBirth\":1998,\"gender\":\"Female\",\"location\":[\"Ben Mansour\",\"14022\"],\"preferredLanguages\":null,\"channel\":[\"phone\"],\"exceptions\":[],\"verified\":null,\"biometricInfo\":[{\"type\":null,\"subType\":\"Left RingFinger\",\"qualityScore\":80,\"attempts\":\"1\",\"digitalId\":\"9KgAwIBAgIBBT\"}],\"device\":null,\"documents\":[\"CIN\",\"RNC\"],\"assisted\":[\"110024\"],\"enrollmentCenterId\":\"1003\",\"status\":\"PROCESSED\",\"disability\":null,\"tribe\":null,\"district\":null,\"service\":\"NEW\",\"serviceType\":null}";
+		String json = "{\"processName\":\"NEW\",\"processStage\":null,\"date\":\"2021-09-12T06:50:19.517872400Z\",\"startDateTime\":\"2021-09-12T06:50:19.517872400Z\",\"endDateTime\":\"2021-09-12T06:50:19.517872400Z\",\"yearOfBirth\":1998,\"gender\":\"Female\",\"location\":[\"Ben Mansour\",\"14022\"],\"preferredLanguages\":null,\"channel\":[\"phone\"],\"exceptions\":[],\"verified\":null,\"biometricInfo\":[{\"type\":null,\"subType\":\"Left RingFinger\",\"qualityScore\":80,\"attempts\":\"1\",\"digitalId\":\"9KgAwIBAgIBBT\"}],\"device\":null,\"documents\":[\"CIN\",\"RNC\"],\"assisted\":[\"110024\"],\"enrollmentCenterId\":\"1003\",\"status\":\"PROCESSED\",\"disability\":null,\"tribe\":null,\"district\":null,\"service\":\"NEW\",\"serviceType\":null,\"creationDate\":\"2021-09-01T03:48:49.193Z\",\"idSchemaVersion\":null,\"applicantNationality\":null,\"applicantLivingStatus\":null,\"dualNationalityStatus\":null,\"applicantOtherNationality\":null,\"enrolmentCountry\":null,\"citizenshipOrNationality\":null,\"previousNationality\":null,\"facilityType\":null,\"facilityTypeCategory\":null,\"facilityTypeSubCategory\":null,\"primaryNationality\":null,\"secondaryNationality\":null,\"pollingStationResidence\":null,\"pollingStationOrigin\":null,\"highestLevelOfEducation\":null,\"disabilities\":null,\"residenceStatus\":null,\"enrolmentStatus\":null,\"applicantForeignResidenceCountry\":null,\"appResCountryUGA\":null,\"applicantPlaceOfResidenceDistrict\":null,\"applicantPlaceOfEnrolmentDistrict\":null,\"appBirCountryUGA\":null,\"applicantPlaceOfBirthDistrict\":null,\"appOriCountryUGA\":null,\"applicantPlaceOfOriginDistrict\":null,\"maritalStatus\":null}";
 		Document doc1 = new Document();
 		doc1.setDocumentType("CIN");
 		Document doc2 = new Document();
@@ -279,7 +279,7 @@ public class AnonymousProfileServiceImplTest {
 		metaInfoMap.put("operationsData",
 				"[{\"label\" : \"supervisorId\",\"value\" : \"110024\"},{\"label\" : \"supervisorBiometricFileName\",\"value\" : \"null\"}]");
 
-		String json = "{\"processName\":\"NEW\",\"processStage\":\"packetValidatorStage\",\"date\":\"2021-09-12T06:50:19.517872400Z\",\"startDateTime\":\"2021-09-12T06:50:19.517872400Z\",\"endDateTime\":\"2021-09-12T06:50:19.517872400Z\",\"yearOfBirth\":1998,\"gender\":null,\"location\":[null,\"14022\"],\"preferredLanguages\":[\"English\"],\"channel\":[\"email\",\"phone\"],\"exceptions\":[{\"type\":\"FINGER\",\"subType\":\"Left RingFinger\"}],\"verified\":null,\"biometricInfo\":[],\"device\":null,\"documents\":[\"CIN\",\"RNC\"],\"assisted\":[\"110024\"],\"enrollmentCenterId\":\"1003\",\"status\":\"PROCESSED\",\"disability\":null,\"tribe\":null,\"district\":null,\"service\":\"NEW\",\"serviceType\":null}";
+		String json = "{\"processName\":\"NEW\",\"processStage\":null,\"date\":\"2021-09-12T06:50:19.517872400Z\",\"startDateTime\":\"2021-09-12T06:50:19.517872400Z\",\"endDateTime\":\"2021-09-12T06:50:19.517872400Z\",\"yearOfBirth\":1998,\"gender\":null,\"location\":[null,\"14022\"],\"preferredLanguages\":[\"English\"],\"channel\":[\"email\",\"phone\"],\"exceptions\":[{\"type\":\"FINGER\",\"subType\":\"Left RingFinger\"}],\"verified\":null,\"biometricInfo\":[],\"device\":null,\"documents\":[\"CIN\",\"RNC\"],\"assisted\":[\"110024\"],\"enrollmentCenterId\":\"1003\",\"status\":\"PROCESSED\",\"disability\":null,\"tribe\":null,\"district\":null,\"service\":\"NEW\",\"serviceType\":null,\"creationDate\":\"2021-09-01T03:48:49.193Z\",\"idSchemaVersion\":null,\"applicantNationality\":null,\"applicantLivingStatus\":null,\"dualNationalityStatus\":null,\"applicantOtherNationality\":null,\"enrolmentCountry\":null,\"citizenshipOrNationality\":null,\"previousNationality\":null,\"facilityType\":null,\"facilityTypeCategory\":null,\"facilityTypeSubCategory\":null,\"primaryNationality\":null,\"secondaryNationality\":null,\"pollingStationResidence\":null,\"pollingStationOrigin\":null,\"highestLevelOfEducation\":null,\"disabilities\":null,\"residenceStatus\":null,\"enrolmentStatus\":null,\"applicantForeignResidenceCountry\":null,\"appResCountryUGA\":null,\"applicantPlaceOfResidenceDistrict\":null,\"applicantPlaceOfEnrolmentDistrict\":null,\"appBirCountryUGA\":null,\"applicantPlaceOfBirthDistrict\":null,\"appOriCountryUGA\":null,\"applicantPlaceOfOriginDistrict\":null,\"maritalStatus\":null}";
 		Document doc1 = new Document();
 		doc1.setDocumentType("CIN");
 		Document doc2 = new Document();
@@ -399,7 +399,7 @@ public class AnonymousProfileServiceImplTest {
 	public void requiredFieldNamesListOnlyTheFieldsTheProfileReadsTest() throws IOException {
 		// "address" is in the mapping json but the profile does not read it; district and
 		// service type are not mapped in this fixture
-		assertEquals(Arrays.asList("dateOfBirth", "gender", "email", "phone", "zone", "postalCode"), anonymousProfileService.getRequiredFieldNames());
+		assertEquals(Arrays.asList("dateOfBirth", "gender", "email", "phone", "zone", "postalCode","IDSchemaVersion"), anonymousProfileService.getRequiredFieldNames());
 	}
 
 	@Test
