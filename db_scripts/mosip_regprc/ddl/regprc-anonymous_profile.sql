@@ -16,3 +16,19 @@ CREATE TABLE regprc.anonymous_profile(
 );
 -- ddl-end --
 
+-- regprc.anonymous_profile_new definition
+-- Drop table
+-- DROP TABLE regprc.anonymous_profile_new;
+
+CREATE TABLE regprc.anonymous_profile_new (
+	id varchar(39) NOT NULL,
+	process_stage varchar(36) NOT NULL,
+	profile varchar NOT NULL,
+	cr_by varchar(256) NOT NULL,
+	cr_dtimes timestamp NOT NULL,
+	upd_by varchar(256) NULL,
+	upd_dtimes timestamp NULL,
+	is_deleted bool DEFAULT FALSE,
+	del_dtimes timestamp NULL,
+	CONSTRAINT pk_anonymous_new_id PRIMARY KEY (id)
+);

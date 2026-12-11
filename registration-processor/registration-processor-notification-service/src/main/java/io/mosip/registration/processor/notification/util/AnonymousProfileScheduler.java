@@ -414,7 +414,6 @@ public class AnonymousProfileScheduler {
 		anonymousProfileEntity.setProcessStage(processStage);
 		anonymousProfileEntity.setCreatedBy("SYSTEM");
 		anonymousProfileEntity.setCreateDateTime(LocalDateTime.now(ZoneId.of("UTC")));
-		anonymousProfileEntity.setUpdateDateTime(LocalDateTime.now(ZoneId.of("UTC")));
 		anonymousProfileEntity.setIsDeleted(false);
 		return anonymousProfileEntity;
 	}
