@@ -165,6 +165,8 @@ public interface RegistrationStatusService<T, U, D> {
 	public List<InternalRegistrationStatusDto> getResumablePackets(long elapseTime, Integer fetchSize,
 			List<String> excludeStageNames, List<String> processes);
 
+	public List<InternalRegistrationStatusDto> getPriorityPackets(long elapseTime, Integer fetchSize);
+
 	public List<InternalRegistrationStatusDto> getUnNotifiedPackets(Integer fetchSize, List<String> statusCodes);
 	
 	public List<InternalRegistrationStatusDto> getAnonymousNotAddedPackets(Integer fetchSize);

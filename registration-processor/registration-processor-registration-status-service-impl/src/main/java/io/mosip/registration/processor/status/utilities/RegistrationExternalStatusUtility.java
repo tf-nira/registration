@@ -65,7 +65,8 @@ public class RegistrationExternalStatusUtility {
 				|| status.equalsIgnoreCase(RegistrationStatusCode.PAUSED.toString())
 				|| status.equalsIgnoreCase(RegistrationStatusCode.RESUMABLE.toString())
 				|| status.equalsIgnoreCase(RegistrationStatusCode.REPROCESS.toString()) 
-				|| status.equalsIgnoreCase(RegistrationStatusCode.PAUSED_FOR_ADDITIONAL_INFO.toString())) {
+				|| status.equalsIgnoreCase(RegistrationStatusCode.PAUSED_FOR_ADDITIONAL_INFO.toString())
+				|| status.equalsIgnoreCase(RegistrationStatusCode.PRIORITY_REPROCESS.toString())) {
 			mappedValue = checkStatusforPacketReceiver(entity);
 		} else if (status.equalsIgnoreCase(RegistrationStatusCode.FAILED.toString())) {
 			mappedValue = checkStatusforPacketUploader(entity);

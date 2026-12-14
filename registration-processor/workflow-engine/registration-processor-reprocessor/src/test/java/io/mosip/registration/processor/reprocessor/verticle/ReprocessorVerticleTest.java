@@ -119,9 +119,6 @@ public class ReprocessorVerticleTest {
 		 //Mockito.when(description.getMessage()).thenReturn("MESSAGE");
 		 ReflectionTestUtils.setField(reprocessorVerticle, "fetchSize", 2);
          ReflectionTestUtils.setField(reprocessorVerticle, "elapseTime", 21600);
-         ReflectionTestUtils.setField(reprocessorVerticle, "reprocessCount", 3);
-		 ReflectionTestUtils.setField(reprocessorVerticle, "reprocessExcludeStageNames", new ArrayList<>());
-			ReflectionTestUtils.setField(reprocessorVerticle, "includeProcesses", new ArrayList<>());
 			List<String> reprocessRestartTriggerFilterList = new ArrayList<>();
 			reprocessRestartTriggerFilterList.add("DemodedupStage:Success");
 			reprocessRestartTriggerFilterList.add("BioDedupeStage:*");
@@ -171,14 +168,14 @@ public class ReprocessorVerticleTest {
 		registrationStatusDto1.setRegistrationType("NEW");
 		registrationStatusDto1.setLatestTransactionStatusCode(RegistrationTransactionStatusCode.SUCCESS.toString());
 		dtolist.add(registrationStatusDto1);
-		Mockito.when(registrationStatusService.getUnProcessedPackets(anyInt(), anyLong(), anyInt(), anyList(), anyList(), anyList()))
+		Mockito.when(registrationStatusService.getPriorityPackets(anyLong(), anyInt()))
 				.thenReturn(dtolist);
 		reprocessorVerticle.process(dto);
 
 	}
 	
 	@Test
-	public void testProcessFailure() throws TablenotAccessibleException, PacketManagerException,
+	public void testPriorityRecordSentEvenAtRetryLimit() throws TablenotAccessibleException, PacketManagerException,
 			ApisResourceAccessException, WorkflowActionException {
 
 		List<InternalRegistrationStatusDto> dtolist = new ArrayList<>();
@@ -198,11 +195,18 @@ public class ReprocessorVerticleTest {
 		registrationStatusDto1.setRegistrationStageName("PacketValidatorStage");
 		registrationStatusDto1.setReProcessRetryCount(3);
 		registrationStatusDto1.setRegistrationType("NEW");
+		registrationStatusDto1.setStatusCode(RegistrationStatusCode.PRIORITY_REPROCESS.toString());
 		registrationStatusDto1.setLatestTransactionStatusCode(RegistrationTransactionStatusCode.SUCCESS.toString());
 		dtolist.add(registrationStatusDto1);
-		Mockito.when(registrationStatusService.getUnProcessedPackets(anyInt(), anyLong(), anyInt(), anyList(), anyList(), anyList()))
+		Mockito.when(registrationStatusService.getPriorityPackets(anyLong(), anyInt()))
 				.thenReturn(dtolist);
 		reprocessorVerticle.process(dto);
+
+		// sent (not REPROCESS_FAILED) and moved out of the priority pool
+		assertEquals(RegistrationStatusCode.PROCESSING.toString(), registrationStatusDto1.getStatusCode());
+		assertEquals(Integer.valueOf(4), registrationStatusDto1.getReProcessRetryCount());
+		assertEquals(RegistrationTransactionStatusCode.REPROCESS.toString(),
+				registrationStatusDto1.getLatestTransactionStatusCode());
 
 	}
 
@@ -214,7 +218,7 @@ public class ReprocessorVerticleTest {
 	 */
 	@Test
 	public void exceptionTest() throws Exception {
-		Mockito.when(registrationStatusService.getUnProcessedPackets(anyInt(),anyLong(), anyInt(), anyList(), anyList(), anyList()))
+		Mockito.when(registrationStatusService.getPriorityPackets(anyLong(), anyInt()))
 				.thenReturn(null);
 		dto = reprocessorVerticle.process(dto);
 		assertEquals(null, dto.getIsValid());
@@ -231,7 +235,7 @@ public class ReprocessorVerticleTest {
 
 	@Test
 	public void TablenotAccessibleExceptionTest() throws Exception {
-		Mockito.when(registrationStatusService.getUnProcessedPackets(anyInt(), anyLong(), anyInt(), anyList(), anyList(), anyList()))
+		Mockito.when(registrationStatusService.getPriorityPackets(anyLong(), anyInt()))
 				.thenThrow(new TablenotAccessibleException("") {
 				});
 
@@ -266,7 +270,7 @@ public class ReprocessorVerticleTest {
 		reprocessorDtoList.add(registrationStatusDto1);
 //		Mockito.when(registrationStatusService.getResumablePackets(anyLong(), anyInt(), anyList()))
 //				.thenReturn(dtolist);
-		Mockito.when(registrationStatusService.getUnProcessedPackets(anyInt(), anyLong(), anyInt(), anyList(), anyList(), anyList()))
+		Mockito.when(registrationStatusService.getPriorityPackets(anyLong(), anyInt()))
 				.thenReturn(reprocessorDtoList);
 		reprocessorVerticle.process(dto);
 
@@ -288,7 +292,7 @@ public class ReprocessorVerticleTest {
 		registrationStatusDto.setLatestTransactionStatusCode(RegistrationTransactionStatusCode.REPROCESS.toString());
 		dtolist.add(registrationStatusDto);
 		Mockito.when(
-				registrationStatusService.getUnProcessedPackets(anyInt(), anyLong(), anyInt(), anyList(), anyList(), anyList()))
+				registrationStatusService.getPriorityPackets(anyLong(), anyInt()))
 				.thenReturn(dtolist);
 		reprocessorVerticle.process(dto);
 

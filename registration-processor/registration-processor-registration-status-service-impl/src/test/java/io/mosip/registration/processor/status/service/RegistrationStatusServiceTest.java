@@ -589,6 +589,23 @@ public class RegistrationStatusServiceTest {
 	}
 
 	@Test
+	public void testGetPriorityPackets() {
+		registrationStatusEntity.setStatusCode("PRIORITY_REPROCESS");
+		Mockito.when(registrationStatusDao.getPriorityPackets(anyLong(), anyInt()))
+				.thenReturn(List.of(registrationStatusEntity));
+		List<InternalRegistrationStatusDto> dtolist = registrationStatusService.getPriorityPackets(1, 1);
+		assertEquals("PRIORITY_REPROCESS", dtolist.get(0).getStatusCode());
+	}
+
+	@Test(expected = TablenotAccessibleException.class)
+	public void testGetPriorityPacketsFailure() {
+		DataAccessLayerException exp = new DataAccessLayerException(HibernateErrorCode.ERR_DATABASE.getErrorCode(),
+				"errorMessage", new Exception());
+		Mockito.when(registrationStatusDao.getPriorityPackets(anyLong(), anyInt())).thenThrow(exp);
+		registrationStatusService.getPriorityPackets(1, 1);
+	}
+
+	@Test
 	public void testUpdateRegistrationStatusForWorkFlowSuccess() {
 		registrationStatusService.updateRegistrationStatusForWorkflow(registrationStatusDto, "", "");
 

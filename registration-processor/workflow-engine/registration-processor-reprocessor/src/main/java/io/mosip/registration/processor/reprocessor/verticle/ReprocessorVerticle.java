@@ -76,23 +76,11 @@ public class ReprocessorVerticle extends MosipVerticleAPIManager {
 	/** The mosip event bus. */
 	MosipEventBus mosipEventBus = null;
 	
-	@Value("${registration.processor.reprocess.instance2.fetchsize}")
+	@Value("${registration.processor.reprocess.priority.fetchsize}")
 	private Integer fetchSize;
 
-	@Value("#{T(java.util.Arrays).asList('${registration.processor.reprocess.instance2.include.processes}')}")
-	private List<String> includeProcesses;
-	
-	/** The elapse time. */
-	@Value("${registration.processor.reprocess.instance2.elapse.time}")
+	@Value("${registration.processor.reprocess.priority.elapse.time}")
 	private long elapseTime;
-
-	/** The reprocess count. */
-	@Value("${registration.processor.reprocess.attempt.count}")
-	private Integer reprocessCount;
-
-	/** Comman seperated stage names that should be excluded while reprocessing. */
-	@Value("#{T(java.util.Arrays).asList('${mosip.registration.processor.reprocessor.exclude-stage-names:PacketReceiverStage,ManualAdjudicationStage}')}")
-	private List<String> reprocessExcludeStageNames;
 
 	@Value("${registration.processor.reprocess.restart-from-stage}")
 	private String reprocessRestartFromStage;
@@ -166,14 +154,14 @@ public class ReprocessorVerticle extends MosipVerticleAPIManager {
 		// description of timers
 		JsonObject timer = (new JsonObject())
 				.put(ReprocessorConstants.TYPE, environment.getProperty(ReprocessorConstants.TYPE_VALUE))
-				.put(ReprocessorConstants.SECONDS, environment.getProperty(ReprocessorConstants.SECONDS_VALUE_2))
-				.put(ReprocessorConstants.MINUTES, environment.getProperty(ReprocessorConstants.MINUTES_VALUE_2))
-				.put(ReprocessorConstants.HOURS, environment.getProperty(ReprocessorConstants.HOURS_VALUE_2))
+				.put(ReprocessorConstants.SECONDS, environment.getProperty(ReprocessorConstants.SECONDS_VALUE_PRIORITY))
+				.put(ReprocessorConstants.MINUTES, environment.getProperty(ReprocessorConstants.MINUTES_VALUE_PRIORITY))
+				.put(ReprocessorConstants.HOURS, environment.getProperty(ReprocessorConstants.HOURS_VALUE_PRIORITY))
 				.put(ReprocessorConstants.DAY_OF_MONTH,
-						environment.getProperty(ReprocessorConstants.DAY_OF_MONTH_VALUE_2))
-				.put(ReprocessorConstants.MONTHS, environment.getProperty(ReprocessorConstants.MONTHS_VALUE_2))
+						environment.getProperty(ReprocessorConstants.DAY_OF_MONTH_VALUE_PRIORITY))
+				.put(ReprocessorConstants.MONTHS, environment.getProperty(ReprocessorConstants.MONTHS_VALUE_PRIORITY))
 				.put(ReprocessorConstants.DAYS_OF_WEEK,
-						environment.getProperty(ReprocessorConstants.DAYS_OF_WEEK_VALUE_2));
+						environment.getProperty(ReprocessorConstants.DAYS_OF_WEEK_VALUE_PRIORITY));
 
 		// create scheduler
 		eventBus.send(ReprocessorConstants.CHIME,
@@ -224,32 +212,14 @@ public class ReprocessorVerticle extends MosipVerticleAPIManager {
 	public MessageDTO process(MessageDTO object) {
 		List<InternalRegistrationStatusDto> reprocessorDtoList = null;
 		LogDescription description = new LogDescription();
-		List<String> statusList = new ArrayList<>();
-		statusList.add(RegistrationTransactionStatusCode.SUCCESS.toString());
-		statusList.add(RegistrationTransactionStatusCode.REPROCESS.toString());
-		statusList.add(RegistrationTransactionStatusCode.IN_PROGRESS.toString());
 		regProcLogger.debug(LoggerFileConstant.SESSIONID.toString(), LoggerFileConstant.REGISTRATIONID.toString(), "",
 				"ReprocessorVerticle::process()::entry");
 		StringBuffer ridSb=new StringBuffer();
 		int  totalNumberOfReprocessRecords = 0;
 		try {
 			Map<String, Set<String>> reprocessRestartTriggerMap = intializeReprocessRestartTriggerMapping();
-			reprocessorDtoList = registrationStatusService.getResumablePackets(elapseTime, fetchSize,
-					reprocessExcludeStageNames, includeProcesses);
-			
-			if (!CollectionUtils.isEmpty(reprocessorDtoList)) {
-				if (reprocessorDtoList.size() < fetchSize) {
-					List<InternalRegistrationStatusDto> reprocessorPacketList = registrationStatusService
-							.getUnProcessedPackets(fetchSize - reprocessorDtoList.size(), elapseTime, reprocessCount,
-									statusList, reprocessExcludeStageNames, includeProcesses);
-					if (!CollectionUtils.isEmpty(reprocessorPacketList)) {
-						reprocessorDtoList.addAll(reprocessorPacketList);
-					}
-				}
-			} else {
-				reprocessorDtoList = registrationStatusService.getUnProcessedPackets(fetchSize, elapseTime,
-						reprocessCount, statusList, reprocessExcludeStageNames, includeProcesses);
-			}
+			// Priority instance: only records manually marked PRIORITY_REPROCESS, whatever their stage.
+			reprocessorDtoList = registrationStatusService.getPriorityPackets(elapseTime, fetchSize);
 
 			totalNumberOfReprocessRecords = (!CollectionUtils.isEmpty(reprocessorDtoList)?reprocessorDtoList.size():0);
 			regProcLogger.info("Total number of packets re-processor picked up :: " + totalNumberOfReprocessRecords);			
@@ -269,19 +239,7 @@ public class ReprocessorVerticle extends MosipVerticleAPIManager {
 					messageDTO.setSource(dto.getSource());
 					messageDTO.setIteration(dto.getIteration());
 					messageDTO.setWorkflowInstanceId(dto.getWorkflowInstanceId());
-					if (reprocessCount.equals(dto.getReProcessRetryCount())) {
-						dto.setLatestTransactionStatusCode(
-								RegistrationTransactionStatusCode.REPROCESS_FAILED.toString());
-						dto.setLatestTransactionTypeCode(
-								RegistrationTransactionTypeCode.PACKET_REPROCESS.toString());
-						dto.setStatusComment(StatusUtil.RE_PROCESS_FAILED.getMessage());
-						dto.setStatusCode(RegistrationStatusCode.REPROCESS_FAILED.toString());
-						dto.setSubStatusCode(StatusUtil.RE_PROCESS_FAILED.getCode());
-						messageDTO.setIsValid(false);
-						description.setMessage(PlatformSuccessMessages.RPR_RE_PROCESS_FAILED.getMessage());
-						description.setCode(PlatformSuccessMessages.RPR_RE_PROCESS_FAILED.getCode());
-
-					} else {
+					// No retry-count limit here: the record was chosen by hand.
 						messageDTO.setIsValid(true);
 						isTransactionSuccessful = true;
 						String stageName;
@@ -313,7 +271,6 @@ public class ReprocessorVerticle extends MosipVerticleAPIManager {
 						description.setMessage(PlatformSuccessMessages.RPR_SENT_TO_REPROCESS_SUCCESS.getMessage());
 						description.setCode(PlatformSuccessMessages.RPR_SENT_TO_REPROCESS_SUCCESS.getCode());
 						}
-					}
 					regProcLogger.info(LoggerFileConstant.SESSIONID.toString(),
 							LoggerFileConstant.REGISTRATIONID.toString(), registrationId, description.getMessage());
 					regProcLogger.info("Total records processed :: " + processedCount.incrementAndGet());
@@ -433,6 +390,7 @@ public class ReprocessorVerticle extends MosipVerticleAPIManager {
 		MessageBusAddress address = new MessageBusAddress(stageName);
 		sendMessage(messageDTO, address);
 		dto.setUpdatedBy(ReprocessorConstants.USER);
+		dto.setStatusCode(RegistrationStatusCode.PROCESSING.toString());
 		Integer reprocessRetryCount = dto.getReProcessRetryCount() != null ? dto.getReProcessRetryCount() + 1 : 1;
 		dto.setReProcessRetryCount(reprocessRetryCount);
 		dto.setLatestTransactionStatusCode(RegistrationTransactionStatusCode.REPROCESS.toString());

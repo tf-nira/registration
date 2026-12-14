@@ -162,6 +162,13 @@ public class RegistrationStatusDaoTest {
 	}
 
 	@Test
+	public void testPriorityPackets() {
+		Mockito.when(registrationStatusRepositary.getPriorityPackets(Matchers.eq("PRIORITY_REPROCESS"), Matchers.any(),
+				Matchers.eq(5))).thenReturn(list);
+		assertEquals(list, registrationStatusDao.getPriorityPackets(300, 5));
+	}
+
+	@Test
 	public void getPagedSearchResultsTest() {
 		List<FilterInfo> filters = new ArrayList<FilterInfo>();
 		FilterInfo filterInfo = new FilterInfo("rid", "1000");
