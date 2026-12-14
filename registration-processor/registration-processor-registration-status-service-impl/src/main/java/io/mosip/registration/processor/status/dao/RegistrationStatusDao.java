@@ -210,6 +210,8 @@ public class RegistrationStatusDao {
 		statusCodes.add(RegistrationStatusCode.PROCESSED.toString());
 		statusCodes.add(RegistrationStatusCode.ON_HOLD.toString());
 		statusCodes.add("DUPLICATE");
+		// picked only by the priority reprocessor instance
+		statusCodes.add("PRIORITY_REPROCESS");
 
 		return registrationStatusRepositary.getUnProcessedPackets(status, reprocessCount, timeDifference, 
 			statusCodes, fetchSize, excludeStageNames, processes);
