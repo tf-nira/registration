@@ -24,6 +24,7 @@ on:
       - tf_nira_prod
       - tf_nira_prod_tmp
       - tf_nira_prod_reprocessor
+      - tf_nira_prod_reprocessor_priority
 
 jobs:
   build-maven-registration:
