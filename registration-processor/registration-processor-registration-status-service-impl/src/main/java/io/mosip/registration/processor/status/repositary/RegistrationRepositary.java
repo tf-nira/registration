@@ -64,7 +64,9 @@ public interface RegistrationRepositary<T extends BaseRegistrationEntity, E> ext
 	public List<RegistrationStatusEntity> getResumablePackets(@Param("statusCode") String statusCode, @Param("timeDifference") LocalDateTime timeDifference,
 			@Param("fetchSize") Integer fetchSize, @Param("excludeStageNames") List<String> excludeStageNames,
 			@Param("processes") List<String> processes);
-	
+	@Query(value = "SELECT * FROM registration r WHERE r.status_code =:statusCode  AND r.latest_trn_dtimes <:timeDifference order by r.upd_dtimes LIMIT :fetchSize ", nativeQuery = true)
+	public List<RegistrationStatusEntity> getPriorityPackets(@Param("statusCode") String statusCode,
+			@Param("timeDifference") LocalDateTime timeDifference, @Param("fetchSize") Integer fetchSize);
 	@Query(value ="SELECT * FROM registration r WHERE r.status_code IN :statusCodes AND r.upd_dtimes < CURRENT_DATE and r.needs_notification=true and r.notification_sent IS NOT TRUE order by r.upd_dtimes LIMIT :fetchSize ", nativeQuery = true)
 	public List<RegistrationStatusEntity> getUnNotifiedPackets(@Param("statusCodes") List<String> statusCodes,@Param("fetchSize") Integer fetchSize);
 	

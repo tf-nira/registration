@@ -210,6 +210,7 @@ public class RegistrationStatusDao {
 		statusCodes.add(RegistrationStatusCode.PROCESSED.toString());
 		statusCodes.add(RegistrationStatusCode.ON_HOLD.toString());
 		statusCodes.add("DUPLICATE");
+		statusCodes.add(RegistrationStatusCode.PRIORITY_REPROCESS.toString());
 
 		return registrationStatusRepositary.getUnProcessedPackets(status, reprocessCount, timeDifference, 
 			statusCodes, fetchSize, excludeStageNames, processes);
@@ -256,7 +257,13 @@ public class RegistrationStatusDao {
 		return registrationStatusRepositary.getResumablePackets(RegistrationStatusCode.RESUMABLE.toString(), timeDifference, fetchSize,
 				excludeStageNames, processes);
 	}
-	
+
+	public List<RegistrationStatusEntity> getPriorityPackets(long elapseTime, Integer fetchSize) {
+		LocalDateTime timeDifference = LocalDateTime.now().minusSeconds(elapseTime);
+		return registrationStatusRepositary.getPriorityPackets(RegistrationStatusCode.PRIORITY_REPROCESS.toString(),
+				timeDifference, fetchSize);
+	}
+
 	public List<RegistrationStatusEntity> getUnNotifiedPackets(Integer fetchSize, List<String> statusCodes) {
 		return registrationStatusRepositary.getUnNotifiedPackets(statusCodes, fetchSize);
 	}
