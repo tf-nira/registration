@@ -12,7 +12,7 @@ public class AnonymousProfileDTO {
 	private String date;
 	private String startDateTime;
 	private String endDateTime;
-	private int yearOfBirth;
+	private Integer yearOfBirth;
 	private String gender;
 	private List<String> location;
 	private List<String> channel;
